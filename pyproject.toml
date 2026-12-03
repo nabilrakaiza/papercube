@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "papercube"
+version = "0.1.0"
+description = "Post-training small LLMs to solve the 2x2 Rubik's cube: SFT vs DPO vs GRPO"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+train = ["torch", "transformers", "accelerate", "peft", "trl", "scikit-learn"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: builds the full BFS table (a minute or two)"]
+addopts = "-m 'not slow'"

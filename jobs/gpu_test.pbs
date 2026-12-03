@@ -1,0 +1,20 @@
+#!/bin/bash
+# Submit from the repo root on ASPIRE 2A:  qsub jobs/gpu_test.pbs
+# Before the first run, on the login node:
+#   module load <python or conda module from `module avail`>
+#   python -m venv ~/envs/papercube && source ~/envs/papercube/bin/activate
+#   pip install -e ".[train]"
+#   python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-0.6B')"
+#PBS -q normal
+#PBS -N gpu_test
+#PBS -l select=1:ngpus=1
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -P personal-e1375526
+
+cd $PBS_O_WORKDIR
+module load PYTHON_MODULE_HERE   # TODO: same module as on the login node
+source ~/envs/papercube/bin/activate
+export HF_HUB_OFFLINE=1          # compute nodes may not have internet
+nvidia-smi
+python scripts/gpu_test.py
