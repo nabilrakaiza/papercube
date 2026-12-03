@@ -7,6 +7,33 @@ methods on solve rate, generalisation to deeper scrambles, and linear-probe accu
 the model's internal cube state. The 2x2 is small enough (3,674,160 states) to compute the
 exact optimal distance of every state, which gives exact labels, preference pairs and rewards.
 
+## Cube representation
+
+A state is a tuple of 24 colour ints. Faces are stored in the order F, U, R, D, L, B
+(colour = face index), and each face is numbered clockwise from its top-left sticker,
+looking straight at that face. Laid out as the standard cube net:
+
+![Sticker layout](docs/sticker_layout.svg)
+
+```
+            +----+----+
+            |  4 |  5 |
+            +- U -----+
+            |  7 |  6 |
+  +----+----+----+----+----+----+----+----+
+  | 16 | 17 |  0 |  1 |  8 |  9 | 20 | 21 |
+  +- L -----+- F -----+- R -----+- B -----+
+  | 19 | 18 |  3 |  2 | 11 | 10 | 23 | 22 |
+  +----+----+----+----+----+----+----+----+
+            | 12 | 13 |
+            +- D -----+
+            | 15 | 14 |
+            +----+----+
+```
+
+Only U, R and F turn, so the down-back-left corner (stickers 15, 19, 22) never moves and
+every cube position has exactly one representation.
+
 ## Setup
 
 ```bash

@@ -18,5 +18,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 markers = ["slow: builds the full BFS table (a minute or two)"]
 addopts = "-m 'not slow'"
