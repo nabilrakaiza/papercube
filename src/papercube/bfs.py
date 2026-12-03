@@ -13,22 +13,47 @@ permutation (7! = 5040) and orientation (3^6 = 729) and store distances in a num
 array of 5040 * 729 = 3,674,160 entries. Start simple, optimise once tests pass.
 """
 
-from papercube.cube import MOVES, SOLVED, apply_move  # noqa: F401
+from collections import deque
+
+from papercube.cube import MOVES, SOLVED, apply_move
 
 
 class DistanceTable:
+    def __init__(self, dist: dict[bytes, int]):
+        self._dist = dist
+
     def distance(self, state: tuple[int, ...]) -> int:
         """Optimal number of moves from state to solved."""
-        raise NotImplementedError
+        return self._dist[bytes(state)]
 
     def __len__(self) -> int:
         """Number of states in the table."""
-        raise NotImplementedError
+        return len(self._dist)
 
     def counts(self) -> list[int]:
         """counts()[d] = number of states at distance d, for d = 0..max distance."""
-        raise NotImplementedError
+        res = [0] * (max(self._dist.values()) + 1)
+        for d in self._dist.values():
+            res[d] += 1
+        return res
 
 
 def build_distance_table() -> DistanceTable:
-    raise NotImplementedError
+    dist = {bytes(SOLVED): 0}
+
+    queue = deque()
+
+    queue.append(bytes(SOLVED))
+
+    while queue:
+        curr_b = queue.popleft()
+        curr = tuple(curr_b)
+        curr_dist = dist[curr_b]
+
+        for move in MOVES:
+            nb = bytes(apply_move(curr, move))
+            if nb not in dist:
+                dist[nb] = curr_dist + 1
+                queue.append(nb)
+
+    return DistanceTable(dist)
