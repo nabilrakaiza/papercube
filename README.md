@@ -31,7 +31,7 @@ looking straight at that face. Laid out as the standard cube net:
             +----+----+
 ```
 
-Only U, R and F turn, so the down-back-left corner (stickers 15, 19, 22) never moves and
+Only U, R and F turn, so the down-back-left corner (stickers 15, 19, 23) never moves and
 every cube position has exactly one representation.
 
 ## Setup
@@ -62,8 +62,8 @@ tests/          spec for cube.py and bfs.py
 
 ## Status
 
-- [ ] cube.py passes tests/test_cube.py
-- [ ] bfs.py passes tests/test_bfs.py
+- [x] cube.py passes tests/test_cube.py
+- [x] bfs.py passes tests/test_bfs.py
 - [ ] scramble generator + fixed test set
 - [ ] eval harness
 - [ ] zero-shot baseline
