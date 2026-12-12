@@ -71,10 +71,15 @@ def test_seeded_rng_is_reproducible(table):
 
 
 def test_rng_breaks_ties_differently(table):
-    # Deep states usually have many optimal solutions; different seeds should find several.
-    state = table.states_at(9)[123]
-    sols = {tuple(optimal_solution(table, state, rng=random.Random(seed))) for seed in range(20)}
-    assert len(sols) >= 2
+    # Pick deep states with at least 2 optimal first moves (so >= 2 optimal solutions exist);
+    # different seeds should then find different solutions. Choosing by property, not by
+    # index, keeps this independent of the sticker layout.
+    candidates = [s for s in random.Random(6).sample(table.states_at(9), 200)
+                  if len(optimal_moves(table, s)) >= 2][:10]
+    assert candidates
+    for state in candidates:
+        sols = {tuple(optimal_solution(table, state, rng=random.Random(seed))) for seed in range(20)}
+        assert len(sols) >= 2
 
 
 def test_avoid_is_respected(table):
