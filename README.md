@@ -46,7 +46,7 @@ pip install -e ".[dev,train]"    # + torch/transformers/trl (GPU machines)
 
 ```bash
 pytest              # fast tests (cube moves)
-pytest -m slow      # full BFS table checks (a minute or two)
+pytest -m slow      # BFS, solver and split checks (several minutes)
 ```
 
 ## Layout
@@ -54,7 +54,9 @@ pytest -m slow      # full BFS table checks (a minute or two)
 ```
 src/papercube/
   cube.py       2x2 state, the 9 moves, apply, solved check
-  bfs.py        optimal distance for every state
+  bfs.py        optimal distance for every state (+ states_at, save/load)
+  solve.py      optimal moves / solutions, optionally avoiding given states
+  split.py      path-disjoint test set, val, D1 (SFT) and D2 (DPO/GRPO) splits
 scripts/        one-off scripts (GPU test, building tables, test sets)
 jobs/           NSCC ASPIRE 2A PBS job scripts
 tests/          spec for cube.py and bfs.py
@@ -64,7 +66,10 @@ tests/          spec for cube.py and bfs.py
 
 - [x] cube.py passes tests/test_cube.py
 - [x] bfs.py passes tests/test_bfs.py
-- [ ] scramble generator + fixed test set
+- [ ] bfs.py: states_at, save/load (tests/test_bfs.py)
+- [ ] solve.py passes tests/test_solve.py
+- [ ] split.py passes tests/test_split.py
+- [ ] scripts/make_splits.py writes data/ splits
 - [ ] eval harness
 - [ ] zero-shot baseline
 - [ ] probing pipeline

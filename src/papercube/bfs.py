@@ -13,6 +13,7 @@ permutation (7! = 5040) and orientation (3^6 = 729) and store distances in a num
 array of 5040 * 729 = 3,674,160 entries. Start simple, optimise once tests pass.
 """
 
+import pickle
 from collections import deque
 
 from papercube.cube import MOVES, SOLVED, apply_move
@@ -36,6 +37,30 @@ class DistanceTable:
         for d in self._dist.values():
             res[d] += 1
         return res
+
+    def states_at(self, d: int) -> list[tuple[int, ...]]:
+        """All states at distance d, as tuples, sorted ascending (so seeded sampling is
+        reproducible)."""
+        result = []
+
+        for key, value in self._dist.items():
+            if value == d: 
+                result.append(tuple(key))
+
+        result.sort()
+        return result
+
+    def save(self, path) -> None:
+        """Write the table to path as a pickle of the bytes -> distance dict."""
+        with open(path, "wb") as f:
+            pickle.dump(self._dist, f, protocol=pickle.HIGHEST_PROTOCOL)
+
+    @classmethod
+    def load(cls, path) -> "DistanceTable":
+        """Read a table written by save(). Only load files you created yourself:
+        unpickling runs code from the file."""
+        with open(path, "rb") as f:
+            return cls(pickle.load(f))
 
 
 def build_distance_table() -> DistanceTable:
