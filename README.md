@@ -57,6 +57,7 @@ src/papercube/
   bfs.py        optimal distance for every state (+ states_at, save/load)
   solve.py      optimal moves / solutions, optionally avoiding given states
   split.py      path-disjoint test set, val, D1 (SFT) and D2 (DPO/GRPO) splits
+  data.py       save / load state lists as .npz
 scripts/        one-off scripts (GPU test, building tables, test sets)
 jobs/           NSCC ASPIRE 2A PBS job scripts
 tests/          spec for cube.py and bfs.py
@@ -68,7 +69,7 @@ tests/          spec for cube.py and bfs.py
 - [x] bfs.py passes tests/test_bfs.py
 - [x] bfs.py: states_at, save/load (tests/test_bfs.py)
 - [x] solve.py passes tests/test_solve.py
-- [ ] split.py passes tests/test_split.py
+- [x] split.py passes tests/test_split.py
 - [ ] scripts/make_splits.py writes data/ splits
 - [ ] eval harness
 - [ ] zero-shot baseline
