@@ -30,7 +30,12 @@ def splits(table, test_states):
 
 
 def test_min_disjoint_depth():
-    assert MIN_DISJOINT_DEPTH == 2
+    assert MIN_DISJOINT_DEPTH == 7
+
+
+def test_most_states_are_kept_for_training(table, splits):
+    # Guards against a disjointness rule so strict that training data disappears.
+    assert len(splits["dropped"]) < 0.05 * len(table)
 
 
 def test_test_states_are_unsolved_tuples(table, test_states):

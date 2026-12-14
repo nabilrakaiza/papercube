@@ -38,6 +38,15 @@ class DistanceTable:
             res[d] += 1
         return res
 
+    def items(self):
+        """Yield (state, distance) pairs in BFS order, so distances never decrease.
+
+        The dict was filled by BFS (and pickle keeps that order on load), so this walks
+        depth 0, then all of depth 1, then depth 2, ... in a single pass.
+        """
+        for key, distance in self._dist.items():
+            yield tuple(key), distance
+
     def states_at(self, d: int) -> list[tuple[int, ...]]:
         """All states at distance d, as tuples, sorted ascending (so seeded sampling is
         reproducible)."""

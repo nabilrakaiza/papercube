@@ -66,8 +66,8 @@ tests/          spec for cube.py and bfs.py
 
 - [x] cube.py passes tests/test_cube.py
 - [x] bfs.py passes tests/test_bfs.py
-- [ ] bfs.py: states_at, save/load (tests/test_bfs.py)
-- [ ] solve.py passes tests/test_solve.py
+- [x] bfs.py: states_at, save/load (tests/test_bfs.py)
+- [x] solve.py passes tests/test_solve.py
 - [ ] split.py passes tests/test_split.py
 - [ ] scripts/make_splits.py writes data/ splits
 - [ ] eval harness
