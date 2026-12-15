@@ -31,7 +31,8 @@ How the cube is written:
 - Solved means every face is one colour: F green, U white, R red, D yellow, L orange, B blue.
 
 Moves:
-- Only U, R and F turns. X = 90 degrees clockwise looking at that face, X' = 90 degrees counter-clockwise, X2 = 180 degrees.
+- Allowed moves (exactly these 9): U U' U2 R R' R2 F F' F2
+- R turns the right face 90 degrees clockwise (looking at it), R' turns it counter-clockwise, R2 turns it 180 degrees. U and F work the same way.
 - The down-back-left corner never moves.
 
 Give the shortest move sequence that solves the cube, moves separated by spaces, inside <answer> </answer>. Output only the answer tags, nothing else."""

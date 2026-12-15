@@ -53,8 +53,13 @@ def test_build_messages():
 
 
 def test_system_prompt_mentions_format_and_moves():
-    for needle in ("<answer>", "U, R and F", "X'", "X2", "clockwise"):
+    for needle in ("<answer>", "clockwise", "U U' U2 R R' R2 F F' F2"):
         assert needle in SYSTEM_PROMPT
+
+
+def test_system_prompt_has_no_placeholder_moves():
+    # The zero-shot model copied a placeholder ("X2") from an earlier version of the prompt.
+    assert "X2" not in SYSTEM_PROMPT and "X'" not in SYSTEM_PROMPT
 
 
 class FakeTokenizer:
