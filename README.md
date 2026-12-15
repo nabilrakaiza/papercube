@@ -59,6 +59,7 @@ src/papercube/
   split.py      path-disjoint test set, val, D1 (SFT) and D2 (DPO/GRPO) splits
   data.py       save / load state lists as .npz
   prompt.py     state -> LLM prompt (Qwen3 chat, thinking off), output -> moves
+  evaluate.py   score answers (solved, gap, validity, progress) and summarise per depth
 scripts/        one-off scripts (GPU test, building tables, test sets)
 jobs/           NSCC ASPIRE 2A PBS job scripts
 tests/          spec for cube.py and bfs.py
@@ -73,7 +74,7 @@ tests/          spec for cube.py and bfs.py
 - [x] split.py passes tests/test_split.py
 - [x] scripts/make_splits.py writes data/ splits
 - [x] prompt format (src/papercube/prompt.py)
-- [ ] eval harness
+- [x] eval harness (src/papercube/evaluate.py)
 - [ ] zero-shot baseline
 - [ ] probing pipeline
 - [ ] SFT / DPO / GRPO
