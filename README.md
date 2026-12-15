@@ -75,6 +75,6 @@ tests/          spec for cube.py and bfs.py
 - [x] scripts/make_splits.py writes data/ splits
 - [x] prompt format (src/papercube/prompt.py)
 - [x] eval harness (src/papercube/evaluate.py)
-- [ ] zero-shot baseline
+- [x] zero-shot + few-shot baselines (Qwen3-0.6B: 0% solved, copies from the prompt; summaries in docs/results/)
 - [ ] probing pipeline
 - [ ] SFT / DPO / GRPO

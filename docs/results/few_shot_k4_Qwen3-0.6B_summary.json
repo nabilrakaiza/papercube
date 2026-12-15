@@ -1,0 +1,266 @@
+{
+  "config": {
+    "model": "Qwen/Qwen3-0.6B",
+    "data_dir": "data",
+    "out_dir": "results",
+    "example_depths": "[4, 5, 6, 7]",
+    "n_per_depth": "50",
+    "batch_size": "32",
+    "max_new_tokens": "64",
+    "seed": "0",
+    "examples": [
+      {
+        "state": [
+          0,
+          5,
+          1,
+          3,
+          5,
+          5,
+          1,
+          1,
+          4,
+          2,
+          4,
+          2,
+          0,
+          0,
+          3,
+          3,
+          2,
+          4,
+          2,
+          4,
+          3,
+          1,
+          5,
+          0
+        ],
+        "moves": [
+          "U2",
+          "R2",
+          "F2",
+          "R'"
+        ]
+      },
+      {
+        "state": [
+          3,
+          1,
+          2,
+          3,
+          5,
+          4,
+          0,
+          5,
+          4,
+          3,
+          0,
+          1,
+          0,
+          5,
+          2,
+          3,
+          1,
+          2,
+          2,
+          4,
+          0,
+          4,
+          5,
+          1
+        ],
+        "moves": [
+          "F'",
+          "U2",
+          "F'",
+          "R'",
+          "U"
+        ]
+      },
+      {
+        "state": [
+          4,
+          0,
+          2,
+          1,
+          1,
+          1,
+          4,
+          3,
+          1,
+          0,
+          0,
+          5,
+          5,
+          3,
+          3,
+          3,
+          4,
+          0,
+          2,
+          4,
+          2,
+          5,
+          5,
+          2
+        ],
+        "moves": [
+          "F2",
+          "R",
+          "U'",
+          "R2",
+          "U",
+          "F"
+        ]
+      },
+      {
+        "state": [
+          1,
+          0,
+          0,
+          4,
+          2,
+          5,
+          1,
+          5,
+          2,
+          2,
+          2,
+          4,
+          0,
+          1,
+          5,
+          3,
+          3,
+          4,
+          3,
+          4,
+          3,
+          0,
+          5,
+          1
+        ],
+        "moves": [
+          "U",
+          "F",
+          "U2",
+          "F'",
+          "U",
+          "F2",
+          "R'"
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "1": {
+      "n": 9,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -6.444444444444445
+    },
+    "2": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -5.78
+    },
+    "3": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -5.06
+    },
+    "4": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -4.44
+    },
+    "5": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -3.6
+    },
+    "6": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -2.46
+    },
+    "7": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -1.74
+    },
+    "8": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -0.56
+    },
+    "9": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": 0.14
+    },
+    "10": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": 1.28
+    },
+    "11": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": 2.06
+    },
+    "all": {
+      "n": 509,
+      "solve_rate": 0.0,
+      "valid_rate": 1.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -2.094302554027505
+    }
+  }
+}

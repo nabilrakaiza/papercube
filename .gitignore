@@ -9,7 +9,7 @@ venv/
 # Large or generated artifacts
 data/
 checkpoints/
-results/
+/results/
 *.npy
 *.npz
 *.pt

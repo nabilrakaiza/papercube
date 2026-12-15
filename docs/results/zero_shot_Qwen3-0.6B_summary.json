@@ -1,0 +1,121 @@
+{
+  "config": {
+    "model": "Qwen/Qwen3-0.6B",
+    "data_dir": "data",
+    "out_dir": "results",
+    "n_per_depth": "50",
+    "batch_size": "32",
+    "max_new_tokens": "64",
+    "seed": "0"
+  },
+  "summary": {
+    "1": {
+      "n": 9,
+      "solve_rate": 0.0,
+      "valid_rate": 0.0,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": null
+    },
+    "2": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.04,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -2.5
+    },
+    "3": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.02,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -2.0
+    },
+    "4": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.04,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -2.0
+    },
+    "5": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.08,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -2.0
+    },
+    "6": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.08,
+      "parse_rate": 0.98,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -2.0
+    },
+    "7": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.04,
+      "parse_rate": 0.98,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -2.0
+    },
+    "8": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.04,
+      "parse_rate": 1.0,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -1.5
+    },
+    "9": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.14,
+      "parse_rate": 0.96,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": 0.0
+    },
+    "10": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.04,
+      "parse_rate": 0.98,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": 1.0
+    },
+    "11": {
+      "n": 50,
+      "solve_rate": 0.0,
+      "valid_rate": 0.06,
+      "parse_rate": 0.96,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": 1.6666666666666667
+    },
+    "all": {
+      "n": 509,
+      "solve_rate": 0.0,
+      "valid_rate": 0.05697445972495088,
+      "parse_rate": 0.9862475442043221,
+      "optimal_rate": 0.0,
+      "mean_gap": null,
+      "mean_progress": -0.9310344827586207
+    }
+  }
+}
