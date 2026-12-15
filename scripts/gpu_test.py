@@ -6,7 +6,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 NAME = "Qwen/Qwen3-0.6B"
 
 tok = AutoTokenizer.from_pretrained(NAME)
-model = AutoModelForCausalLM.from_pretrained(NAME, torch_dtype=torch.bfloat16, device_map="cuda")
+model = AutoModelForCausalLM.from_pretrained(NAME, dtype=torch.bfloat16, device_map="cuda", use_kernels=False)
 print("GPU:", torch.cuda.get_device_name(0))
 
 inputs = tok("The Rubik's cube is", return_tensors="pt").to("cuda")
