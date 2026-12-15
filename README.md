@@ -77,4 +77,6 @@ tests/          spec for cube.py and bfs.py
 - [x] eval harness (src/papercube/evaluate.py)
 - [x] zero-shot + few-shot baselines (Qwen3-0.6B: 0% solved, copies from the prompt; summaries in docs/results/)
 - [ ] probing pipeline
-- [ ] SFT / DPO / GRPO
+- [ ] SFT code: select_indices, tokenize_example, collate, completion_loss (src/papercube/sft.py), train() loop (scripts/train_sft.py)
+- [ ] SFT run (Qwen3-0.6B, 500k examples, deterministic targets)
+- [ ] DPO / GRPO

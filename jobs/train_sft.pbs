@@ -1,0 +1,24 @@
+#!/bin/bash
+# SFT on one A100. Submit from the repo root on ASPIRE 2A:  qsub jobs/train_sft.pbs
+# Builds data/ first if it's missing (CPU, ~5 minutes), then trains.
+# Watch progress:  tail -f checkpoints/sft_det_500k/train.out
+#PBS -q normal
+#PBS -N sft
+#PBS -l select=1:ngpus=1
+#PBS -l walltime=08:00:00
+#PBS -j oe
+#PBS -P personal-e1375526
+
+cd $PBS_O_WORKDIR
+module load python/3.12.1-gcc11
+source ~/envs/papercube/bin/activate
+export HF_HUB_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
+
+OUT=checkpoints/sft_det_500k
+mkdir -p $OUT
+nvidia-smi
+
+[ -f data/splits/d1.npz ] || python scripts/make_splits.py
+[ -f data/sft/train.npz ] || python scripts/make_sft_data.py
+python scripts/train_sft.py --out-dir $OUT > $OUT/train.out 2>&1
