@@ -7,8 +7,6 @@ Usage (from the repo root, after scripts/make_sft_data.py):
     # Full run (A100)
     python scripts/train_sft.py --out-dir checkpoints/sft_det_500k
 
-The training loop itself (train() at the bottom) is a stub for now.
-
 Every --eval-every optimizer steps: validation loss, plus greedy decoding on val states
 scored with the same harness as the baselines. Checkpoints (bf16 weights + tokenizer) are
 saved at the fractions of training given by --save-at, for probing later.
@@ -28,8 +26,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from torch.optim import AdamW
 from torch.utils.data import DataLoader, Dataset
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoModelForCausalLM, AutoTokenizer, get_cosine_schedule_with_warmup
 
 from papercube.bfs import DistanceTable
 from papercube.evaluate import format_table, score, summarize
@@ -188,34 +187,60 @@ def main() -> None:
 
 
 def train(model, train_loader, args, device, amp_dtype, evaluate, save, log) -> None:
-    """The training loop. Yours to write.
+    """The training loop.
 
-    What it has to do:
-    - Optimizer: AdamW over model.parameters(), lr=args.lr, weight_decay=args.weight_decay.
-    - Schedule: linear warmup for the first args.warmup_ratio of steps, then cosine decay
-      to 0 (transformers has get_cosine_schedule_with_warmup).
-    - Steps: one optimizer step every args.grad_accum micro-batches, so the effective
-      batch is args.batch_size * args.grad_accum. Run args.epochs passes over
-      train_loader. Work out the total number of optimizer steps first (the schedule and
-      the checkpoint fractions need it).
-    - Loss: completion_loss(model, batch) on each micro-batch (move the batch to device).
-      Think about what to divide it by when accumulating gradients.
-    - Precision: run the forward pass under
-          torch.autocast(device_type=device, dtype=amp_dtype)
-      amp_dtype is bf16 on an A100 and fp16 on a T4. fp16 also needs loss scaling
-      (torch.amp.GradScaler), otherwise small gradients underflow to 0. bf16 doesn't.
-    - Clip the gradient norm to 1.0 before each optimizer step (if you use a GradScaler,
-      unscale first).
-    - Every args.log_every steps: log(event="train", step=..., loss=..., lr=..., grad_norm=...)
-      and print a progress line (an ETA is nice to have on NSCC).
-    - Call evaluate(0) before training, then evaluate(step) every args.eval_every steps
-      and at the last step.
-    - Call save(step) when step reaches each fraction in args.save_at of the total
-      steps (e.g. 0.1, 0.25, 0.5, 1.0).
-
-    Test it on a small run first (see the usage in the module docstring).
+    One optimizer step uses args.grad_accum micro-batches, so the effective batch size is
+    args.batch_size * args.grad_accum. The learning rate warms up linearly, then follows a
+    cosine down to 0. evaluate, save and log are callbacks built in main().
     """
-    raise NotImplementedError
+    optimizer = AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+
+    total_steps = (len(train_loader) // args.grad_accum) * args.epochs
+    warmup_steps = round(args.warmup_ratio * total_steps)
+    save_steps = {max(1, round(frac * total_steps)) for frac in args.save_at}
+
+    scheduler = get_cosine_schedule_with_warmup(optimizer, warmup_steps, total_steps)
+
+    # fp16 (T4) can round tiny gradients to 0, so the loss is scaled up before backward
+    # and the gradients scaled back down before the update. Does nothing for bf16 (A100).
+    scaler = torch.amp.GradScaler(device, enabled=amp_dtype == torch.float16)
+
+    step = 0
+    evaluate(0)
+    start = time.time()
+    for epoch in range(args.epochs):
+        optimizer.zero_grad()  # drop leftovers if the last epoch ended mid-group
+        for i, batch in enumerate(train_loader):
+            batch = {k: v.to(device) for k, v in batch.items()}
+            with torch.autocast(device_type=device, dtype=amp_dtype):
+                loss = completion_loss(model, batch)
+
+            # backward() adds to the existing gradients, so divide to get the average
+            scaler.scale(loss / args.grad_accum).backward()
+
+            if (i + 1) % args.grad_accum != 0:
+                continue  # group not complete yet, keep accumulating
+
+            scaler.unscale_(optimizer)  # back to real gradient sizes before clipping
+            grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            scaler.step(optimizer)  # update the weights
+            scaler.update()
+            scheduler.step()
+            optimizer.zero_grad()  # clear the gradients
+            step += 1
+
+            if step % args.log_every == 0:
+                lr = scheduler.get_last_lr()[0]
+                mins_left = (time.time() - start) / step * (total_steps - step) / 60
+                print(f"step {step}/{total_steps}  loss {loss.item():.4f}  lr {lr:.1e}  "
+                      f"~{mins_left:.0f}m left", flush=True)
+                log(event="train", step=step, loss=loss.item(), lr=lr, grad_norm=grad_norm.item())
+
+            if step % args.eval_every == 0 or step == total_steps:
+                evaluate(step)
+
+            if step in save_steps:
+                save(step)
 
 
 if __name__ == "__main__":
