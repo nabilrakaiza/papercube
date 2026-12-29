@@ -149,21 +149,27 @@ def collate(batch: list[tuple[list[int], list[int]]], pad_id: int) -> dict:
 def completion_loss(model, batch: dict):
     """Mean cross-entropy over the completion tokens of a batch (a scalar tensor).
 
-    Spec (tests/test_sft.py): must equal model(**batch).loss, i.e. Hugging Face's own
-    loss with labels.
-
-    Start with the simple version. Once it works, an optional optimisation: the prompt is
-    ~325 tokens and Qwen's vocabulary is ~152k, so the model computes a
-    (batch x ~350 x 152k) logits tensor, almost all of it for prompt positions the loss
-    ignores. Look at the logits_to_keep argument of the model's forward, and remember
-    that the logits at position t predict the token at position t + 1.
+    Same value as Hugging Face's own model(**batch).loss, but only computes logits for the
+    last few positions. The prompt is ~325 tokens and Qwen's vocabulary is ~152k, so full
+    logits would be a (batch x ~345 x 152k) tensor, almost all of it for prompt positions
+    the loss ignores.
     """
-
     import torch.nn.functional as F
 
-    logits = model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"]).logits
-    logits = logits[:, :-1]
     labels = batch["labels"]
-    labels = labels[:, 1:]
+
+    # Earliest answer token in the batch. The logits at position t predict token t + 1, so
+    # we need the logits from one position before it, up to the end.
+    is_answer = labels != IGNORE
+    first = is_answer.any(dim=0).int().argmax().item()
+    keep = labels.shape[1] - first + 1
+
+    logits = model(
+        input_ids=batch["input_ids"],
+        attention_mask=batch["attention_mask"],
+        logits_to_keep=keep,
+    ).logits
+    logits = logits[:, :-1]  # the last position has no next token to predict
+    labels = labels[:, first:]  # the tokens those logits predict
 
     return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), labels.reshape(-1), ignore_index=IGNORE)
