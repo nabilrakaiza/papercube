@@ -133,7 +133,9 @@ def main() -> None:
     # --- device & precision -----------------------------------------------------------
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cuda":
-        amp_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        # including_emulation=False: a T4 can only emulate bf16, which is slow, so use fp16
+        native_bf16 = torch.cuda.is_bf16_supported(including_emulation=False)
+        amp_dtype = torch.bfloat16 if native_bf16 else torch.float16
     else:
         amp_dtype = torch.bfloat16
     autocast = lambda: torch.autocast(device_type=device, dtype=amp_dtype)  # noqa: E731
