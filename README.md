@@ -78,7 +78,8 @@ tests/          spec for cube.py and bfs.py
 - [x] zero-shot + few-shot baselines (Qwen3-0.6B: 0% solved, copies from the prompt; summaries in docs/results/)
 - [ ] probing code: states_along, collect_activations, fit_probe, probe_accuracy (src/papercube/probe.py); run with jobs/probe_sft.pbs
 - [x] SFT code: select_indices, tokenize_example, collate, completion_loss (src/papercube/sft.py), train() loop (scripts/train_sft.py)
-- [ ] SFT run (Qwen3-0.6B, 500k examples, deterministic targets)
-- [ ] SFT run with one letter per move (jobs/train_sft_letters.pbs)
-- [ ] SFT run with learning rate 1e-4 (jobs/train_sft_lr1e-4.pbs)
+- [x] SFT run (Qwen3-0.6B, 500k examples, deterministic targets): 0% solved, val loss 15.9 per answer (guessing without the cube: 16.6)
+- [x] SFT run with one letter per move (jobs/train_sft_letters.pbs): 0.2% solved, val loss 13.5 per answer
+- [x] SFT run with learning rate 1e-4 (jobs/train_sft_lr1e-4.pbs): 0% solved, val loss 16.1 per answer
+- [ ] SFT run with letters on all 1.8M states (jobs/train_sft_letters_full.pbs)
 - [ ] DPO / GRPO

@@ -3,12 +3,14 @@
 Usage (from the repo root, after scripts/make_splits.py; a few minutes on CPU):
     python scripts/make_sft_data.py
     python scripts/make_sft_data.py --n-train 500000 --keep-all-below 7 --seed 0
+    python scripts/make_sft_data.py --all --name sft_full      # all 1.8M states of d1
 
 Targets use the deterministic optimal solver (rng=None): when several shortest solutions
 exist, it always takes the first in MOVES order, so every state's label follows the same
 rule.
 
 Outputs:
+    (data/sft/ is the default folder, change it with --name)
     data/sft/train.npz   n-train states from d1: all with depth < keep-all-below, the rest
                          sampled uniformly from the deeper ones
     data/sft/val.npz     every val state, for validation loss
@@ -47,11 +49,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--n-train", type=int, default=500_000)
+    parser.add_argument("--all", action="store_true", help="use every state of d1 (ignores --n-train)")
+    parser.add_argument("--name", default="sft", help="output folder inside the data dir")
     parser.add_argument("--keep-all-below", type=int, default=7)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
-    out_dir = args.data_dir / "sft"
+    out_dir = args.data_dir / args.name
     out_dir.mkdir(parents=True, exist_ok=True)
 
     print("Loading distance table...")
@@ -59,6 +63,8 @@ def main() -> None:
 
     with np.load(args.data_dir / "splits" / "d1.npz") as f:
         d1_states, d1_dists = f["states"], f["distances"]
+    if args.all:
+        args.n_train = len(d1_dists)
     idx = select_indices(d1_dists, args.n_train, args.keep_all_below, np.random.default_rng(args.seed))
     states, dists = d1_states[idx], d1_dists[idx]
     print(f"Solving {len(states)} training states...")

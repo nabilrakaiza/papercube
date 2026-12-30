@@ -1,0 +1,27 @@
+#!/bin/bash
+# SFT with one letter per move, on all 1.8M states of d1 (3.6x more than the 500k runs).
+# ~28,000 steps, about 11 hours on one A100. Everything else is as in train_sft_letters.pbs.
+# Submit from the repo root on ASPIRE 2A:  qsub jobs/train_sft_letters_full.pbs
+# Watch progress:  tail -f checkpoints/sft_letters_full/train.out
+#PBS -q normal
+#PBS -N sft_full
+#PBS -l select=1:ngpus=1
+#PBS -l walltime=16:00:00
+#PBS -j oe
+#PBS -P personal-e1375526
+
+cd $PBS_O_WORKDIR
+module load python/3.12.1-gcc11
+source ~/envs/papercube/bin/activate
+export HF_HUB_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
+
+OUT=checkpoints/sft_letters_full
+mkdir -p $OUT
+nvidia-smi
+
+# meta.json is written last, so it only exists if the data was finished
+[ -f data/splits/meta.json ] || python scripts/make_splits.py
+[ -f data/sft_full/meta.json ] || python scripts/make_sft_data.py --all --name sft_full
+python scripts/train_sft.py --notation letters --sft-name sft_full --eval-every 1000 \
+    --save-at 0.1 0.25 0.5 0.75 1.0 --out-dir $OUT > $OUT/train.out 2>&1

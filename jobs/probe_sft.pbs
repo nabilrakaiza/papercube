@@ -1,5 +1,5 @@
 #!/bin/bash
-# Probe the first SFT run (2e-5) at every checkpoint, plus the original Qwen as a control.
+# Probe the letters SFT run (500k) at every checkpoint, plus the original Qwen as a control.
 # Submit from the repo root on ASPIRE 2A, after the run has finished:
 #   qsub jobs/probe_sft.pbs
 # Results: results/probe_*.json. Tables: results/probe_sft.out
@@ -16,7 +16,7 @@ source ~/envs/papercube/bin/activate
 export HF_HUB_OFFLINE=1
 
 mkdir -p results
-for MODEL in Qwen/Qwen3-0.6B checkpoints/sft_det_500k/step_*; do
+for MODEL in Qwen/Qwen3-0.6B checkpoints/sft_letters_500k/step_*; do
     echo "=== $MODEL"
-    python scripts/probe.py --model $MODEL
+    python scripts/probe.py --model $MODEL --notation letters
 done > results/probe_sft.out 2>&1

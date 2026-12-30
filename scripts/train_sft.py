@@ -107,6 +107,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", default="Qwen/Qwen3-0.6B")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    parser.add_argument("--sft-name", default="sft", help="folder in the data dir with train.npz and val.npz")
     parser.add_argument("--out-dir", type=Path, default=Path("checkpoints/sft"))
     parser.add_argument("--notation", choices=NOTATIONS, default="standard",
                         help="how moves are spelled: R U' F2 (standard) or one letter each (letters)")
@@ -149,8 +150,8 @@ def main() -> None:
     # --- data ----------------------------------------------------------------------------
     tok = AutoTokenizer.from_pretrained(args.model)
     gen_tok = AutoTokenizer.from_pretrained(args.model, padding_side="left")
-    train_data = subset(load_sft(args.data_dir / "sft" / "train.npz"), args.n_train)
-    val = load_sft(args.data_dir / "sft" / "val.npz")
+    train_data = subset(load_sft(args.data_dir / args.sft_name / "train.npz"), args.n_train)
+    val = load_sft(args.data_dir / args.sft_name / "val.npz")
     print(f"{len(train_data['states'])} training examples")
 
     pad = lambda b: collate(b, tok.pad_token_id)  # noqa: E731
