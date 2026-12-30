@@ -1,0 +1,22 @@
+#!/bin/bash
+# Probe the first SFT run (2e-5) at every checkpoint, plus the original Qwen as a control.
+# Submit from the repo root on ASPIRE 2A, after the run has finished:
+#   qsub jobs/probe_sft.pbs
+# Results: results/probe_*.json. Tables: results/probe_sft.out
+#PBS -q normal
+#PBS -N probe_sft
+#PBS -l select=1:ngpus=1
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -P personal-e1375526
+
+cd $PBS_O_WORKDIR
+module load python/3.12.1-gcc11
+source ~/envs/papercube/bin/activate
+export HF_HUB_OFFLINE=1
+
+mkdir -p results
+for MODEL in Qwen/Qwen3-0.6B checkpoints/sft_det_500k/step_*; do
+    echo "=== $MODEL"
+    python scripts/probe.py --model $MODEL
+done > results/probe_sft.out 2>&1

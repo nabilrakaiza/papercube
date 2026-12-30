@@ -76,7 +76,7 @@ tests/          spec for cube.py and bfs.py
 - [x] prompt format (src/papercube/prompt.py)
 - [x] eval harness (src/papercube/evaluate.py)
 - [x] zero-shot + few-shot baselines (Qwen3-0.6B: 0% solved, copies from the prompt; summaries in docs/results/)
-- [ ] probing pipeline
+- [ ] probing code: states_along, collect_activations, fit_probe, probe_accuracy (src/papercube/probe.py); run with jobs/probe_sft.pbs
 - [x] SFT code: select_indices, tokenize_example, collate, completion_loss (src/papercube/sft.py), train() loop (scripts/train_sft.py)
 - [ ] SFT run (Qwen3-0.6B, 500k examples, deterministic targets)
 - [ ] SFT run with one letter per move (jobs/train_sft_letters.pbs)
