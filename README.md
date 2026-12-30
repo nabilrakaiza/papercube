@@ -80,4 +80,5 @@ tests/          spec for cube.py and bfs.py
 - [x] SFT code: select_indices, tokenize_example, collate, completion_loss (src/papercube/sft.py), train() loop (scripts/train_sft.py)
 - [ ] SFT run (Qwen3-0.6B, 500k examples, deterministic targets)
 - [ ] SFT run with one letter per move (jobs/train_sft_letters.pbs)
+- [ ] SFT run with learning rate 1e-4 (jobs/train_sft_lr1e-4.pbs)
 - [ ] DPO / GRPO

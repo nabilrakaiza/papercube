@@ -1,0 +1,27 @@
+#!/bin/bash
+# SFT on one A100 with a 5x higher learning rate (1e-4 instead of 2e-5).
+# Same data, notation and other settings as jobs/train_sft.pbs. At 2e-5 the val loss sat at
+# the "guessing without the cube" level until step ~3500, so this checks if 1e-4 is faster.
+# Submit from the repo root on ASPIRE 2A:  qsub jobs/train_sft_lr1e-4.pbs
+# Builds data/ first if it's missing (CPU, ~5 minutes), then trains.
+# Watch progress:  tail -f checkpoints/sft_det_500k_lr1e-4/train.out
+#PBS -q normal
+#PBS -N sft_lr1e-4
+#PBS -l select=1:ngpus=1
+#PBS -l walltime=08:00:00
+#PBS -j oe
+#PBS -P personal-e1375526
+
+cd $PBS_O_WORKDIR
+module load python/3.12.1-gcc11
+source ~/envs/papercube/bin/activate
+export HF_HUB_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
+
+OUT=checkpoints/sft_det_500k_lr1e-4
+mkdir -p $OUT
+nvidia-smi
+
+[ -f data/splits/d1.npz ] || python scripts/make_splits.py
+[ -f data/sft/train.npz ] || python scripts/make_sft_data.py
+python scripts/train_sft.py --lr 1e-4 --out-dir $OUT > $OUT/train.out 2>&1
