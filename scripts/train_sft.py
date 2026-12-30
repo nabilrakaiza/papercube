@@ -6,6 +6,8 @@ Usage (from the repo root, after scripts/make_sft_data.py):
         --eval-every 50 --eval-per-depth 10 --grad-checkpointing --out-dir checkpoints/sft_smoke
     # Full run (A100)
     python scripts/train_sft.py --out-dir checkpoints/sft_det_500k
+    # Same run, but every move is one letter (= one token)
+    python scripts/train_sft.py --notation letters --out-dir checkpoints/sft_letters_500k
 
 Every --eval-every optimizer steps: validation loss, plus greedy decoding on val states
 scored with the same harness as the baselines. Checkpoints (bf16 weights + tokenizer) are
@@ -32,7 +34,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, get_cosine_schedul
 
 from papercube.bfs import DistanceTable
 from papercube.evaluate import format_table, score, summarize
-from papercube.prompt import build_prompt, parse_moves
+from papercube.prompt import NOTATIONS, build_prompt, parse_moves
 from papercube.sft import collate, completion_loss, decode_moves, load_sft, tokenize_example
 from zero_shot import generate, sample_per_depth  # same folder
 
@@ -42,15 +44,16 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 class SFTDataset(Dataset):
     """Tokenises on the fly (in DataLoader workers)."""
 
-    def __init__(self, data: dict[str, np.ndarray], tok):
+    def __init__(self, data: dict[str, np.ndarray], tok, notation: str):
         self.states, self.moves, self.tok = data["states"], data["moves"], tok
+        self.notation = notation
 
     def __len__(self) -> int:
         return len(self.states)
 
     def __getitem__(self, i):
         state = tuple(int(x) for x in self.states[i])
-        return tokenize_example(self.tok, state, decode_moves(self.moves[i]))
+        return tokenize_example(self.tok, state, decode_moves(self.moves[i]), self.notation)
 
 
 def subset(data: dict[str, np.ndarray], n: int | None) -> dict[str, np.ndarray]:
@@ -82,11 +85,11 @@ def val_loss(model, loader, device, autocast) -> float:
 @torch.no_grad()
 def solve_eval(model, gen_tok, table, states, args, device, autocast) -> dict:
     model.eval()
-    prompts = [build_prompt(gen_tok, s) for s in states]
+    prompts = [build_prompt(gen_tok, s, args.notation) for s in states]
     with autocast():
         raw = generate(model, gen_tok, prompts, args.max_new_tokens, args.eval_batch_size, device)
     model.train()
-    records = [score(table, s, parse_moves(t)) for s, t in zip(states, raw)]
+    records = [score(table, s, parse_moves(t, args.notation)) for s, t in zip(states, raw)]
     return summarize(records), raw
 
 
@@ -105,6 +108,8 @@ def main() -> None:
     parser.add_argument("--model", default="Qwen/Qwen3-0.6B")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--out-dir", type=Path, default=Path("checkpoints/sft"))
+    parser.add_argument("--notation", choices=NOTATIONS, default="standard",
+                        help="how moves are spelled: R U' F2 (standard) or one letter each (letters)")
     parser.add_argument("--n-train", type=int, default=None, help="use only the first N (default: all)")
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--lr", type=float, default=2e-5)
@@ -150,11 +155,11 @@ def main() -> None:
 
     pad = lambda b: collate(b, tok.pad_token_id)  # noqa: E731
     train_loader = DataLoader(
-        SFTDataset(train_data, tok), batch_size=args.batch_size, shuffle=True, collate_fn=pad,
+        SFTDataset(train_data, tok, args.notation), batch_size=args.batch_size, shuffle=True, collate_fn=pad,
         num_workers=args.num_workers, drop_last=True, persistent_workers=args.num_workers > 0,
     )
     val_loader = DataLoader(
-        SFTDataset(subset(val, args.n_val_loss), tok), batch_size=args.eval_batch_size,
+        SFTDataset(subset(val, args.n_val_loss), tok, args.notation), batch_size=args.eval_batch_size,
         collate_fn=pad, num_workers=0,
     )
     table = DistanceTable.load(args.data_dir / "dist_table.pkl")

@@ -93,7 +93,9 @@ def load_sft(path: str | Path) -> dict[str, np.ndarray]:
 # --- tokenising ------------------------------------------------------------------------
 
 
-def tokenize_example(tok, state: State, moves: list[str]) -> tuple[list[int], list[int]]:
+def tokenize_example(
+    tok, state: State, moves: list[str], notation: str = "standard"
+) -> tuple[list[int], list[int]]:
     """(input_ids, labels) for one training example.
 
     Spec (tests/test_sft.py):
@@ -107,8 +109,8 @@ def tokenize_example(tok, state: State, moves: list[str]) -> tuple[list[int], li
     separately? Compare with what the model sees at inference time (build_prompt, then
     generate).
     """
-    prompt_str = build_prompt(tok, state)
-    answer_str = completion_text(moves) + tok.eos_token
+    prompt_str = build_prompt(tok, state, notation)
+    answer_str = completion_text(moves, notation) + tok.eos_token
     prompt_ids = tok(prompt_str, add_special_tokens=False)["input_ids"]
     answer_ids = tok(answer_str, add_special_tokens=False)["input_ids"]
 

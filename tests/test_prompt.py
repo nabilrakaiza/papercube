@@ -8,7 +8,10 @@ from papercube.cube import MOVES, SOLVED, apply_move, apply_moves
 from papercube.prompt import (
     ANSWER_PREFIX,
     COLOURS,
+    FACES,
+    MOVE_TO_LETTER,
     SYSTEM_PROMPT,
+    SYSTEM_PROMPTS,
     build_messages,
     build_prompt,
     completion_text,
@@ -100,3 +103,44 @@ def test_completion_roundtrip():
     moves = ["R", "U'", "F2", "U"]
     assert parse_moves(completion_text(moves)) == moves
     assert parse_moves(ANSWER_PREFIX + completion_text(moves)) == moves
+
+
+# --- letters notation ---------------------------------------------------------------
+
+
+def test_letters_are_distinct_and_unused_elsewhere():
+    letters = list(MOVE_TO_LETTER.values())
+    assert list(MOVE_TO_LETTER) == MOVES and len(set(letters)) == 9
+    assert not set(letters) & (set(FACES) | set(COLOURS.upper()))
+
+
+def test_letters_prompt_describes_every_move_correctly():
+    prompt = SYSTEM_PROMPTS["letters"]
+    letters = {face: [MOVE_TO_LETTER[face + turn] for turn in ("", "'", "2")] for face in "URF"}
+    assert " ".join(MOVE_TO_LETTER.values()) in prompt
+    cw, ccw, half = letters["U"]
+    assert f"{cw}, {ccw}, {half} turn the up face" in prompt
+    assert f"{cw} 90 degrees clockwise (looking at it), {ccw} counter-clockwise, {half} 180" in prompt
+    assert ", ".join(letters["R"]) + " turn the right face" in prompt
+    assert ", ".join(letters["F"]) + " the front face the same way" in prompt
+    for leftover in ("U'", "R'", "F'", "U2", "R2", "F2"):
+        assert leftover not in prompt
+
+
+def test_prompts_only_differ_in_the_moves_section():
+    std, let = SYSTEM_PROMPTS["standard"], SYSTEM_PROMPTS["letters"]
+    assert std == SYSTEM_PROMPT and std != let
+    assert std.split("Moves:")[0] == let.split("Moves:")[0]
+    corner = "- The down-back-left corner"
+    assert std.split(corner)[1] == let.split(corner)[1]
+
+
+def test_letters_completion_roundtrip():
+    assert completion_text(["F", "R", "U'", "F2", "U"], "letters") == "P K I S H</answer>"
+    assert parse_moves(completion_text(MOVES, "letters"), "letters") == MOVES
+
+
+def test_letters_parser_rejects_standard_moves():
+    # "U" is a valid move in standard notation, but not an answer in letters notation.
+    assert parse_moves("H U R2 K</answer>", "letters") == ["U", "?U", "?R2", "R"]
+    assert parse_moves("H K", "letters") is None
