@@ -5,7 +5,8 @@ from collections import deque
 import pytest
 
 from papercube.cube import MOVES, SOLVED, apply_move, apply_moves, inverse
-from papercube.evaluate import format_table, score, summarize
+from papercube.evaluate import closed_loop, format_table, score, score_next_move, summarize
+from papercube.solve import optimal_moves
 
 
 class SmallTable:
@@ -96,3 +97,36 @@ def test_summarize(table):
     assert s["all"]["n"] == 4 and s["all"]["solve_rate"] == 0.75
     text = format_table(s)
     assert "solved" in text and len(text.splitlines()) == 4
+
+
+# --- single moves and one-move-at-a-time solving -----------------------------------------
+
+
+def test_score_next_move_accepts_any_optimal_move(table):
+    state = apply_moves(SOLVED, ["R2"])  # one move to go, only R2 works
+    r = score_next_move(table, state, "R2")
+    assert r["to_go"] == 1 and r["optimal"] and r["valid"] and r["chance"] == pytest.approx(1 / 9)
+    assert not score_next_move(table, state, "R")["optimal"]
+    assert not score_next_move(table, state, None)["valid"]
+    state = apply_moves(SOLVED, ["U", "R", "F"])
+    good = [m for m in MOVES if score_next_move(table, state, m)["optimal"]]
+    assert good and all(table.distance(apply_move(state, m)) == table.distance(state) - 1 for m in good)
+
+
+def test_closed_loop_with_a_perfect_player(table):
+    states = [apply_moves(SOLVED, m) for m in (["U"], ["R", "U'"], ["F2", "R", "U"])]
+    records = closed_loop(table, states, lambda ss: [optimal_moves(table, s)[0] for s in ss], 11)
+    for s, r in zip(states, records):
+        assert r["solved"] and r["optimal"] and r["closest"] == 0
+        assert r["n_moves"] == r["depth"] == table.distance(s)
+
+
+def test_closed_loop_counts_detours_and_stops(table):
+    start = apply_moves(SOLVED, ["U'"])
+    # U, one quarter turn at a time from U' would be 1 move; U' three times also gets there.
+    r = closed_loop(table, [start], lambda ss: ["U'"] * len(ss), 11)[0]
+    assert r["solved"] and not r["optimal"] and r["n_moves"] == 3
+    r = closed_loop(table, [start], lambda ss: ["U'"] * len(ss), 2)[0]
+    assert not r["solved"] and r["n_moves"] == 2 and r["closest"] == 1
+    r = closed_loop(table, [start], lambda ss: [None] * len(ss), 11)[0]
+    assert not r["solved"] and r["n_moves"] == 0

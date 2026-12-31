@@ -7,6 +7,7 @@ from collections import defaultdict
 
 from papercube.bfs import DistanceTable
 from papercube.cube import MOVES, apply_move
+from papercube.solve import optimal_moves
 
 State = tuple[int, ...]
 _VALID = set(MOVES)
@@ -107,3 +108,57 @@ def format_table(summary: dict[str, dict]) -> str:
             f"{num(r['mean_progress']):>9}"
         )
     return "\n".join(lines)
+
+
+# --- single moves and one-move-at-a-time solving (scripts/eval_sft.py) ------------------
+
+
+def score_next_move(table: DistanceTable, state: State, move: str | None) -> dict:
+    """Is move a good next move in this state? Any optimal move counts, not just the one in
+    our training answer. chance is the score of picking one of the 9 moves at random."""
+    good = optimal_moves(table, state)
+    return {
+        "to_go": table.distance(state),
+        "valid": move in _VALID,
+        "optimal": move in good,
+        "chance": len(good) / len(MOVES),
+    }
+
+
+def closed_loop(table: DistanceTable, states: list[State], next_moves, max_steps: int) -> list[dict]:
+    """Solve cubes one move at a time, showing the player the new cube after every move.
+
+    next_moves takes a list of states and returns one move for each (None or an invalid
+    move ends that attempt). Returns one record per state:
+        depth     optimal distance at the start
+        solved    reached the solved cube within max_steps moves
+        optimal   solved in exactly depth moves
+        n_moves   moves made
+        closest   smallest distance to solved it ever reached
+    """
+    current = list(states)
+    records = []
+    for s in states:
+        d = table.distance(s)
+        records.append({"depth": d, "solved": d == 0, "optimal": d == 0, "n_moves": 0, "closest": d})
+    active = [i for i, r in enumerate(records) if not r["solved"]]
+    for _ in range(max_steps):
+        if not active:
+            break
+        moves = next_moves([current[i] for i in active])
+        still = []
+        for i, move in zip(active, moves):
+            if move not in _VALID:
+                continue
+            r = records[i]
+            current[i] = apply_move(current[i], move)
+            r["n_moves"] += 1
+            distance = table.distance(current[i])
+            r["closest"] = min(r["closest"], distance)
+            if distance == 0:
+                r["solved"] = True
+                r["optimal"] = r["n_moves"] == r["depth"]
+            else:
+                still.append(i)
+        active = still
+    return records

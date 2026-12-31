@@ -81,5 +81,6 @@ tests/          spec for cube.py and bfs.py
 - [x] SFT run (Qwen3-0.6B, 500k examples, deterministic targets): 0% solved, val loss 15.9 per answer (guessing without the cube: 16.6)
 - [x] SFT run with one letter per move (jobs/train_sft_letters.pbs): 0.2% solved, val loss 13.5 per answer
 - [x] SFT run with learning rate 1e-4 (jobs/train_sft_lr1e-4.pbs): 0% solved, val loss 16.1 per answer
-- [ ] SFT run with letters on all 1.8M states (jobs/train_sft_letters_full.pbs)
+- [x] SFT run with letters on all 1.8M states (jobs/train_sft_letters_full.pbs): 1.3% solved, val loss 8.0 per answer
+- [ ] test-set eval of the best SFT model (jobs/eval_sft.pbs)
 - [ ] DPO / GRPO
