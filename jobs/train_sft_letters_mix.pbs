@@ -1,0 +1,35 @@
+#!/bin/bash
+# Second SFT stage: continue from the 1.8M letters model on a mix with many more easy cubes.
+# That model solved easy cubes only if its first move was made for it (see
+# scripts/check_first_move.py), because easy positions only ever came late in an answer.
+# A third of this mix is depth 4-7 (8% before). ~9,400 steps, about 3.5 hours, then the
+# test-set eval. d1 has few states of depth 4-6, so those are repeated 4 to 10 times.
+# Submit from the repo root on ASPIRE 2A:  qsub jobs/train_sft_letters_mix.pbs
+# Watch progress:  tail -f checkpoints/sft_letters_mix/train.out
+# Test results:    results/eval_sft_mix.out and results/check_first_move_mix.out
+#PBS -q normal
+#PBS -N sft_mix
+#PBS -l select=1:ngpus=1
+#PBS -l walltime=07:00:00
+#PBS -j oe
+#PBS -P personal-e1375526
+
+cd $PBS_O_WORKDIR
+module load python/3.12.1-gcc11
+source ~/envs/papercube/bin/activate
+export HF_HUB_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
+
+START=checkpoints/sft_letters_full/step_028065
+OUT=checkpoints/sft_letters_mix
+mkdir -p $OUT results
+nvidia-smi
+
+[ -f data/sft_mix/meta.json ] || python scripts/make_sft_data.py --name sft_mix \
+    --mix 4:900 5:30000 6:90000 7:80000 8:110000 9:200000 10:90000
+python scripts/train_sft.py --model $START --notation letters --sft-name sft_mix --out-dir $OUT \
+    > $OUT/train.out 2>&1
+
+LAST=$(ls -d $OUT/step_* | tail -1)
+python scripts/eval_sft.py --model $LAST > results/eval_sft_mix.out 2>&1
+python scripts/check_first_move.py --model $LAST > results/check_first_move_mix.out 2>&1

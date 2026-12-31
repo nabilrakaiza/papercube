@@ -82,5 +82,6 @@ tests/          spec for cube.py and bfs.py
 - [x] SFT run with one letter per move (jobs/train_sft_letters.pbs): 0.2% solved, val loss 13.5 per answer
 - [x] SFT run with learning rate 1e-4 (jobs/train_sft_lr1e-4.pbs): 0% solved, val loss 16.1 per answer
 - [x] SFT run with letters on all 1.8M states (jobs/train_sft_letters_full.pbs): 1.3% solved, val loss 8.0 per answer
-- [ ] test-set eval of the best SFT model (jobs/eval_sft.pbs)
+- [x] test-set eval (jobs/eval_sft.pbs): 2.5% solved. Later moves are near perfect with <= 4 to go, but the first move is no better than random (jobs/check_first_move.pbs)
+- [ ] second SFT stage with more easy cubes (jobs/train_sft_letters_mix.pbs)
 - [ ] DPO / GRPO

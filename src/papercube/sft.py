@@ -73,6 +73,22 @@ def select_indices(
     return rng.permutation(np.concatenate([shallow, sampled_deep]))
 
 
+def mix_indices(distances: np.ndarray, counts: dict[int, int], rng: np.random.Generator) -> np.ndarray:
+    """Indices with exactly counts[d] states of each depth d, in shuffled order.
+
+    Depths that don't have enough states are repeated as evenly as possible: asking for 25
+    of 10 states gives every state twice and 5 of them a third time.
+    """
+    picked = []
+    for depth, n in counts.items():
+        pool = np.flatnonzero(distances == depth)
+        if n and len(pool) == 0:
+            raise ValueError(f"no states of depth {depth}")
+        repeats, extra = divmod(n, len(pool)) if n else (0, 0)
+        picked += [np.tile(pool, repeats), rng.choice(pool, size=extra, replace=False)]
+    return rng.permutation(np.concatenate(picked))
+
+
 # --- saving / loading ----------------------------------------------------------------
 
 

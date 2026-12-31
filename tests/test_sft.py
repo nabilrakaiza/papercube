@@ -9,6 +9,7 @@ from papercube.sft import (
     decode_moves,
     encode_moves,
     load_sft,
+    mix_indices,
     save_sft,
     select_indices,
     tokenize_example,
@@ -41,6 +42,21 @@ def test_select_errors_when_asking_for_too_much():
         select_indices(distances, 1, keep_all_below=7, rng=np.random.default_rng(0))
     with pytest.raises(ValueError):
         select_indices(distances, 5, keep_all_below=7, rng=np.random.default_rng(0))
+
+
+def test_mix_gives_the_right_number_of_each_depth():
+    distances = np.array([4] * 3 + [5] * 10 + [9] * 100)
+    idx = mix_indices(distances, {4: 7, 5: 10, 9: 40}, np.random.default_rng(0))
+    assert np.bincount(distances[idx], minlength=10)[[4, 5, 9]].tolist() == [7, 10, 40]
+    times = np.bincount(idx, minlength=len(distances))
+    assert sorted(times[:3].tolist()) == [2, 2, 3]  # 7 from 3 states, spread evenly
+    assert (times[3:13] == 1).all() and times[13:].max() == 1
+    assert (idx == mix_indices(distances, {4: 7, 5: 10, 9: 40}, np.random.default_rng(0))).all()
+
+
+def test_mix_errors_on_a_missing_depth():
+    with pytest.raises(ValueError):
+        mix_indices(np.array([9, 9]), {4: 5}, np.random.default_rng(0))
 
 
 def test_save_load_round_trip(tmp_path):

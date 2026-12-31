@@ -4,6 +4,7 @@ Usage (from the repo root, after scripts/make_splits.py; a few minutes on CPU):
     python scripts/make_sft_data.py
     python scripts/make_sft_data.py --n-train 500000 --keep-all-below 7 --seed 0
     python scripts/make_sft_data.py --all --name sft_full      # all 1.8M states of d1
+    python scripts/make_sft_data.py --mix 5:30000 6:90000 9:200000 --name sft_mix   # per depth
 
 Targets use the deterministic optimal solver (rng=None): when several shortest solutions
 exist, it always takes the first in MOVES order, so every state's label follows the same
@@ -26,7 +27,7 @@ import numpy as np
 
 from papercube.bfs import DistanceTable
 from papercube.solve import optimal_solution
-from papercube.sft import MAX_MOVES, encode_moves, save_sft, select_indices
+from papercube.sft import MAX_MOVES, encode_moves, mix_indices, save_sft, select_indices
 
 
 def solve_all(table: DistanceTable, states: np.ndarray, distances: np.ndarray) -> np.ndarray:
@@ -50,6 +51,8 @@ def main() -> None:
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--n-train", type=int, default=500_000)
     parser.add_argument("--all", action="store_true", help="use every state of d1 (ignores --n-train)")
+    parser.add_argument("--mix", nargs="+", metavar="DEPTH:N", default=None,
+                        help="states per depth, repeated if there aren't enough (ignores --n-train)")
     parser.add_argument("--name", default="sft", help="output folder inside the data dir")
     parser.add_argument("--keep-all-below", type=int, default=7)
     parser.add_argument("--seed", type=int, default=0)
@@ -63,9 +66,13 @@ def main() -> None:
 
     with np.load(args.data_dir / "splits" / "d1.npz") as f:
         d1_states, d1_dists = f["states"], f["distances"]
-    if args.all:
-        args.n_train = len(d1_dists)
-    idx = select_indices(d1_dists, args.n_train, args.keep_all_below, np.random.default_rng(args.seed))
+    rng = np.random.default_rng(args.seed)
+    if args.mix:
+        counts = {int(d): int(n) for d, n in (item.split(":") for item in args.mix)}
+        idx = mix_indices(d1_dists, counts, rng)
+        print(f"{len(idx)} examples, {len(np.unique(idx))} different states")
+    else:
+        idx = select_indices(d1_dists, len(d1_dists) if args.all else args.n_train, args.keep_all_below, rng)
     states, dists = d1_states[idx], d1_dists[idx]
     print(f"Solving {len(states)} training states...")
     save_sft(out_dir / "train.npz", states, dists, solve_all(table, states, dists))
