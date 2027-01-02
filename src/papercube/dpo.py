@@ -49,7 +49,33 @@ def answer_logprobs(model, batch: dict):
     Careful: gather crashes on -100, because that isn't a valid index. What could you put
     there instead, given that step 4 wipes those positions anyway?
     """
-    raise NotImplementedError
+    import torch
+    
+    labels = batch["labels"]
+    is_answer = labels != IGNORE
+    first = is_answer.any(dim=0).int().argmax().item()
+    keep = labels.shape[1] - first + 1
+
+    logits = model(
+        input_ids=batch["input_ids"],
+        attention_mask=batch["attention_mask"],
+        logits_to_keep=keep,
+    ).logits
+
+    logits = logits[:, :-1]  # the last position has no next token to predict
+    labels = labels[:, first:]  # the tokens those logits predict
+    not_answer = labels == IGNORE  # padding, made after the cut so it's (B, T) too
+
+    logits = logits.float()
+
+    logprobs = torch.log_softmax(logits, dim=-1)
+
+    safe_labels = labels.masked_fill(not_answer, 0)  # gather can't look up -100
+    index = safe_labels.unsqueeze(-1)
+    picked = logprobs.gather(-1, index)
+    result = picked.squeeze(-1)
+
+    return result.masked_fill(not_answer, 0.0)
 
 
 def dpo_loss(policy_good, policy_bad, base_good, base_bad, beta: float = 0.1):
@@ -63,7 +89,14 @@ def dpo_loss(policy_good, policy_bad, base_good, base_bad, beta: float = 0.1):
 
     Use torch.nn.functional.logsigmoid, not log(sigmoid(x)), which breaks for very negative x.
     """
-    raise NotImplementedError
+    import torch.nn.functional as F
+    pol_logratio = policy_good - policy_bad
+    base_logratio = base_good - base_bad
+
+    logits = pol_logratio - base_logratio
+    loss = -F.logsigmoid(beta * logits)
+
+    return loss.mean()
 
 
 # --- plumbing: cubes -------------------------------------------------------------------
