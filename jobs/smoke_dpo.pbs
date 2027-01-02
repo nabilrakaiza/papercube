@@ -1,0 +1,31 @@
+#!/bin/bash
+# A few minutes: the whole DPO pipeline on 400 cubes, to catch crashes before the long jobs.
+# The numbers mean nothing. Stops with an error at the first problem, so the long jobs can
+# wait for it (qsub -W depend=afterok:<job id>).
+# Submit from the repo root on ASPIRE 2A:  qsub jobs/smoke_dpo.pbs
+# Output:  results/smoke_dpo.out
+#PBS -q normal
+#PBS -l select=1:ngpus=1
+#PBS -j oe
+#PBS -P personal-e1375526
+#PBS -N smoke_dpo
+#PBS -l walltime=00:40:00
+
+cd $PBS_O_WORKDIR
+module load python/3.12.1-gcc11
+source ~/envs/papercube/bin/activate
+export HF_HUB_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
+mkdir -p results
+set -e
+exec > results/smoke_dpo.out 2>&1
+
+if python -c 'import pytest' 2> /dev/null; then python -m pytest tests/test_dpo.py; fi
+python scripts/sample_answers.py --model checkpoints/sft_letters_mix/step_009389 --name smoke --cubes 5:200 6:200
+python scripts/make_pairs.py --samples smoke --out smoke_pairs
+for LOSS in dpo sft; do
+    python scripts/train_dpo.py --loss $LOSS --pairs smoke_pairs --out-dir checkpoints/dpo_smoke \
+        --min-pairs 100 --n-val-pairs 64 --eval-every 5 --log-every 1 --eval-per-depth 20
+done
+python scripts/eval_sft.py --model checkpoints/dpo_smoke/best --n-per-depth 5 --out-dir results/smoke
+echo "SMOKE TEST PASSED"

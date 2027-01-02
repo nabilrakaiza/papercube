@@ -179,6 +179,19 @@ def first_difference(good: np.ndarray, bad: np.ndarray) -> np.ndarray:
     return (good != bad).argmax(axis=1)
 
 
+def split_pairs(cube: np.ndarray, n_val: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """(train, val) indices, with about n_val pairs in val.
+
+    All pairs of one cube go to the same side, otherwise val would contain cubes that
+    training has already seen.
+    """
+    cubes, sizes = np.unique(cube, return_counts=True)
+    order = rng.permutation(len(cubes))
+    n_cubes = int(np.searchsorted(np.cumsum(sizes[order]), n_val)) + 1 if n_val else 0
+    in_val = np.isin(cube, cubes[order[:n_cubes]])
+    return np.flatnonzero(~in_val), np.flatnonzero(in_val)
+
+
 def load_samples(folder: str | Path) -> dict[str, np.ndarray]:
     """All finished parts written by scripts/sample_answers.py, joined together."""
     paths = sorted(Path(folder).glob("part_*.npz"))

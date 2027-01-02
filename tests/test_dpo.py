@@ -18,6 +18,7 @@ from papercube.dpo import (
     first_difference,
     pick_cubes,
     pick_pairs,
+    split_pairs,
 )
 from papercube.sft import IGNORE, decode_moves
 
@@ -72,6 +73,14 @@ def test_first_difference():
     good = np.array([encode_answer(m) for m in (["U", "R"], ["U", "R"], ["U", "R"])])
     bad = np.array([encode_answer(m) for m in (["F", "R"], ["U", "F"], ["U", "R", "F"])])
     assert first_difference(good, bad).tolist() == [0, 1, 2]
+
+
+def test_split_pairs_keeps_cubes_together():
+    cube = np.repeat(np.arange(100), 2)
+    train, val = split_pairs(cube, 20, np.random.default_rng(0))
+    assert len(val) == 20
+    assert sorted([*train, *val]) == list(range(200))
+    assert not set(cube[train]) & set(cube[val])
 
 
 # --- dpo_loss (needs torch) ------------------------------------------------------------------

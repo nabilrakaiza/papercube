@@ -1,0 +1,25 @@
+#!/bin/bash
+# DPO step 2: DPO, then the control (plain SFT on the same good answers), each followed by
+# the test-set eval. About 2 hours. Needs data/dpo/pairs.npz from jobs/sample_dpo.pbs.
+# Submit from the repo root on ASPIRE 2A:  qsub jobs/train_dpo.pbs
+# Watch progress:  tail -f checkpoints/dpo/train.out
+# Test results:    results/eval_dpo.out and results/eval_dpo_control.out
+#PBS -q normal
+#PBS -l select=1:ngpus=1
+#PBS -j oe
+#PBS -P personal-e1375526
+#PBS -N train_dpo
+#PBS -l walltime=05:00:00
+
+cd $PBS_O_WORKDIR
+module load python/3.12.1-gcc11
+source ~/envs/papercube/bin/activate
+export HF_HUB_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
+mkdir -p results checkpoints/dpo checkpoints/dpo_control
+
+python scripts/train_dpo.py --out-dir checkpoints/dpo > checkpoints/dpo/train.out 2>&1 &&
+    python scripts/eval_sft.py --model checkpoints/dpo/best > results/eval_dpo.out 2>&1
+
+python scripts/train_dpo.py --loss sft --out-dir checkpoints/dpo_control > checkpoints/dpo_control/train.out 2>&1 &&
+    python scripts/eval_sft.py --model checkpoints/dpo_control/best > results/eval_dpo_control.out 2>&1
